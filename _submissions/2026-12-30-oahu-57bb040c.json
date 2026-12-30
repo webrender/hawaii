@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "map": "oahu",
+  "changes": [
+    {
+      "op": "pin-delete",
+      "pin": {
+        "title": "Easy 'Que 🐶🍔",
+        "coords": [
+          21.3931151,
+          -157.7476225
+        ]
+      },
+      "was": {
+        "description": "BBQ restaurant in Kailua with refreshing outdoor misters, and a good bar selection to boot."
+      }
+    }
+  ]
+}
