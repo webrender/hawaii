@@ -200,6 +200,15 @@ h3 {
         margin-right: 8px;
     }
 }
+#edit-button {
+    display: inline-block;
+    margin: 0 0 5px 5px;
+    padding: 7px 8px;
+    border: 1px solid #00b0ff;
+    border-radius: 5px;
+    line-height: 24px;
+    vertical-align: top;
+}
 .print-only {
     display: none;
 }
@@ -223,7 +232,8 @@ body.print {
     .map-layout {
         display: block;
     }
-    #print-button {
+    #print-button,
+    #edit-button {
         display: none;
     }
     .text-section {

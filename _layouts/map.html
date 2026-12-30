@@ -8,9 +8,19 @@ layout: default
   <div class="text-section">
     <div class="overview-section">
       <div>{{ page.content | markdownify}}</div>
+      {% if page.summary %}
+      <div>{{ page.summary | markdownify }}</div>
+      {% endif %}
       <a id="print-button"
         ><img src="/assets/img/print.svg" />Print this guide</a
       >
+      {% if page.collection == "maps" and site.map_submit_url != "" %}
+      <a
+        id="edit-button"
+        href="/edit/?map={{ page.path | split: '/' | last | remove: '.md' }}"
+        >Suggest a change</a
+      >
+      {% endif %}
       <div class="map-anchor" id="overview"></div>
     </div>
     {% for section in page.maps %}
