@@ -27,8 +27,8 @@ github_username: webrender
 
 # Where /edit/ sends suggested changes, and the public half of its spam check.
 # The "Suggest a change" button appears once this is filled in. See _tools/README.md.
-map_submit_url: ""
-turnstile_site_key: ""
+map_submit_url: "https://hawaii-map-edits.wbrndr.workers.dev/"
+turnstile_site_key: "0x4AAAAAAHJH4lLN_3yDSwqX"
 
 # Build settings
 theme: minima
