@@ -416,9 +416,6 @@ maps:
       - title: Lanikai & Kailua Beaches 🏖🐶
         description: These beaches are on the same shoreline as Sherwood & Bellows, mentioned above.  They bring the same beautiful white sand shores to the table - if you're looking for the beaches you see in advertisements for Hawaii, these are them.
         coords: [21.395323, -157.719399]
-      - title: Easy 'Que 🐶🍔
-        description: BBQ restaurant in Kailua with refreshing outdoor misters, and a good bar selection to boot.
-        coords: [21.3931151, -157.7476225]
       - title: Double Three Ice Cream 🍔
         description: If you've never had ice cream in a bubble waffle before, this is worth a try.  Waffles are made hot and fresh, there's a ton of delicious toppings to choose from, and the portions are huge. Second location in Kailua.
         coords: [21.357654, -157.808892]
