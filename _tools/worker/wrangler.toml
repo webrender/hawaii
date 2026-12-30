@@ -1,0 +1,18 @@
+name = "hawaii-map-edits"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "webrender/hawaii"
+BRANCH = "main"
+ALLOWED_ORIGINS = "https://hawaii.webrender.net"
+
+# Five submissions a minute from one address.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# Secrets, set with `npx wrangler secret put <name>` and never written here:
+#   GITHUB_TOKEN      fine-grained token for this repository only
+#   TURNSTILE_SECRET  the secret half of the Turnstile widget

@@ -1,0 +1,43 @@
+# Turns a submission from /edit/ into an edit of its map file, on the branch and
+# pull request that _tools/worker opened for it. Nothing here merges anything.
+name: Apply map edit
+
+on:
+  push:
+    branches: ['map-edits/**']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        id: apply
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(_submissions/*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "Nothing to apply."
+            exit 0
+          fi
+          ruby _tools/apply_changes.rb "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/result.txt"
+      - name: Commit
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add _maps _submissions
+          git commit -m 'Apply map edit'
+          git push
+      - name: Say why it could not be applied
+        if: failure() && steps.apply.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo 'This could not be applied to the map:'; echo; echo '```text'; tr -d '`' < "$RUNNER_TEMP/result.txt"; echo '```'; } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$GITHUB_REF_NAME" --body-file "$RUNNER_TEMP/comment.md"

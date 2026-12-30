@@ -1,0 +1,1246 @@
+/* From webrender/reddit-map-posts-app: src/client/theme.css and public/map.html. */
+/* Reddit's own palette and shapes, so a Post's chrome reads as part of the page
+   it is embedded in rather than as a foreign widget: pill-shaped controls,
+   12–16px surfaces, OrangeRed for the one accent. Both themes are defined
+   because a Reddit webview inherits the reader's.
+
+   These live here rather than in either document because both post types wear
+   them, and two copies of a palette drift: dark mode goes wrong in one of them
+   and no one notices until someone opens it. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --bg-subtle: #f6f8f9;
+  --bg-hover: #e5ebee;
+  --border: #e2e7e9;
+  --border-strong: #d2d8db;
+  --text: #0f1a1c;
+  --text-muted: #5c6c74;
+  --accent: #d93a00;
+  --accent-hover: #ac2e00;
+  --on-accent: #ffffff;
+  --focus: #0045ac;
+  --danger: #ba0117;
+  --shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 12%);
+  --radius-pill: 624.9375rem;
+  --radius-lg: 1rem;
+  --radius-md: 0.75rem;
+  --radius-sm: 0.5rem;
+  --control-height: 2.25rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1113;
+    --bg-subtle: #181c1f;
+    --bg-hover: #23272a;
+    --border: #33383b;
+    --border-strong: #4a5054;
+    --text: #f2f4f5;
+    --text-muted: #8ba2ad;
+    --focus: #78a8ff;
+    --danger: #ff6669;
+    --shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 50%);
+  }
+}
+/* Said explicitly because a `button` rule's `display` outranks the user
+   agent's `[hidden]` rule: an author rule wins over a user agent one whatever
+   either selector's specificity, so every `hidden` button on either post type
+   — the owner's, the moderator's, the ones a dialog turns off — needs this to
+   be hidden at all. Lives here, once, rather than in either document's own
+   `button` rules, since both post types wear it. */
+button[hidden] {
+  display: none;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+  'toolbar'
+  'map';
+  width: 100%;
+  height: 100%;
+}
+#toolbar {
+  grid-area: toolbar;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 7;
+}
+#toolbar-main,
+#toolbar-region,
+#toolbar-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Pushes the controls to the end of the row now that the Sidebar toggle
+   sits outside this face rather than at its start. */
+#toolbar-main {
+  justify-content: flex-end;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--control-height);
+  padding: 0 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--bg-hover);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+#sidebar-toggle {
+  flex: 0 0 auto;
+  width: var(--control-height);
+  padding: 0;
+}
+#sidebar-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+#category-filter {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+#category-filter:focus {
+  border-color: var(--border-strong);
+  outline: none;
+}
+#toolbar-main[hidden],
+#toolbar-region[hidden],
+#toolbar-filter[hidden] {
+  display: none;
+}
+/* Open, the filter is the whole toolbar: the select takes every pixel the
+   close button leaves, so long category names are readable on a phone. The
+   width is overridden because the rule above sets 100%, which here is a
+   whole row on its own with the button wrapped below. */
+#category-filter {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+#add-pin-btn,
+#regions-btn,
+#pins-io-btn,
+#print-btn,
+#filter-btn,
+#region-close,
+#filter-close {
+  flex: 0 0 auto;
+  width: var(--control-height);
+  padding: 0;
+}
+#add-pin-btn svg,
+#regions-btn svg,
+#pins-io-btn svg,
+#print-btn svg,
+#filter-btn svg,
+#region-close svg,
+#filter-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* Every control in this row is an icon, so on a pointer device each one
+   says what it is underneath itself. The text is read off the accessible
+   name rather than written a second time, which also picks up the Sidebar
+   toggle rewriting its own as the Pin count changes. Withheld from touch,
+   where there is no hover to end and the label would be left standing over
+   the Map. */
+@media (hover: hover) and (pointer: fine) {
+  #toolbar button[aria-label] {
+    position: relative;
+  }
+  #toolbar button[aria-label]::after {
+    content: attr(aria-label);
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 8;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: var(--shadow);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  /* Delayed on the way in, so crossing the toolbar to reach one button
+     doesn't light up the ones passed over, and immediate on the way out. */
+  #toolbar button[aria-label]:hover::after,
+  #toolbar button[aria-label]:focus-visible::after {
+    opacity: 1;
+    transition-delay: 0.35s;
+  }
+  /* The toggle holds the other end of the row, so its own label hangs from
+     the edge it is nearest instead. */
+  #toolbar #sidebar-toggle::after {
+    right: auto;
+    left: 0;
+  }
+}
+/* The region-tracing face is the same shape as the area one: an undo, the
+   action that finishes it, and a close. The instruction is said over the
+   Map, where the vertices are placed. */
+#region-undo-btn {
+  flex: 0 0 auto;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+}
+#region-done-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#region-done-btn:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#region-done-btn:disabled,
+#region-undo-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#region-undo-btn[hidden] {
+  display: none;
+}
+/* Accented while it is doing something: waiting for the click that drops a
+   Pin, or — since the filter's own control is hidden behind the icon —
+   holding a filter that is narrowing what the Map and the Sidebar show. */
+#add-pin-btn[aria-pressed='true'],
+#filter-btn.filtering {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#add-pin-btn[aria-pressed='true']:hover,
+#filter-btn.filtering:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#map {
+  grid-area: map;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+/* What the Map itself has to say — the instruction while a Pin is being
+   dropped, and the failures of the actions taken on the Map rather than in
+   the toolbar. It sits over the Map instead of in the toolbar because the
+   toolbar row is full, and because two of its three faces are hidden at any
+   moment while a message can arrive under any of them. */
+/* Scoped to :not([hidden]) for the same reason #pin-image-preview is: an id
+   selector setting `display` outranks the user agent's
+   `[hidden] {display: none}`. The pill is hidden from script rather than by
+   `:empty`, because it is no longer empty when it has nothing to say — the
+   help button is a child of it. */
+#map-status:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#map-status {
+  grid-area: map;
+  align-self: end;
+  justify-self: center;
+  z-index: 6;
+  max-width: calc(100% - 2rem);
+  margin: 0 0 2rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 0.75rem;
+  color: var(--text);
+  pointer-events: none;
+}
+#map-status-text {
+  margin: 0;
+}
+/* Round, the size of the line it sits on, and the one part of the status
+   line that is not advisory — so it is the one part that takes a click. */
+#map-status-help {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  line-height: 1;
+  pointer-events: auto;
+}
+/* Narrow: the Sidebar overlays the Map from the left, leaving a strip of
+   Map exposed to tap on to dismiss it. Wide (see the media query): it takes a
+   column of its own, so it never covers what it points at. */
+#sidebar {
+  grid-area: map;
+  justify-self: start;
+  z-index: 5;
+  width: 85%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+body:not(.sidebar-open) #sidebar {
+  display: none;
+}
+@media (min-width: 640px) {
+  body.sidebar-open #app {
+    grid-template-columns: 20rem 1fr;
+    grid-template-areas:
+    'toolbar toolbar'
+    'sidebar map';
+  }
+  body.sidebar-open #sidebar {
+    grid-area: sidebar;
+    justify-self: stretch;
+    width: auto;
+  }
+}
+#pin-list {
+  padding: 0 0.5rem 0.5rem;
+}
+#pin-list-empty {
+  padding: 1rem 0;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.pin-group-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -0.5rem;
+  padding: 0.5rem;
+  background: var(--bg);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+/* Regions are the outer grouping, one section each, with the Category
+   groups inside. The heading sticks like a Category's does but a level
+   above it, so it is larger and holds the top edge; a Category heading
+   inside it sticks just beneath. */
+.region-group-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 -0.5rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+.region-group-heading:hover {
+  background: var(--bg-hover);
+}
+.region-group.active > .region-group-heading {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.region-group-count {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.region-group .pin-group-heading {
+  top: 2.375rem;
+}
+/* Squared off, where a Category's is round: a colour identifies within an
+   axis and never across one, and it is the shape that says which axis this
+   is. See ADR-0021. */
+.region-group-empty {
+  margin: 0;
+  padding: 0.75rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.region-swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.15rem;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.region-group > .pin-group:first-of-type > .pin-card:first-child {
+  margin-top: 0.5rem;
+}
+/* When there is only one category, no .pin-group-heading is rendered and
+   its padding — which is what actually holds the first card off the top
+   edge in the grouped case — goes with it, so the first card needs its
+   own top margin to match. */
+#pin-list > .pin-group:first-child > .pin-card:first-child {
+  margin-top: 0.5rem;
+}
+.pin-card {
+  position: relative;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-subtle);
+  cursor: pointer;
+}
+.pin-card:hover {
+  border-color: var(--border-strong);
+}
+.pin-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.pin-card.selected {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.pin-card-image {
+  display: block;
+  width: 100%;
+  height: 12.5rem;
+  object-fit: cover;
+}
+.pin-card-body {
+  padding: 0.5rem;
+}
+.pin-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.pin-card-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* Said explicitly for the same reason the `button` rule is: the
+   `display: inline-block` above outranks the user agent's `[hidden]`. */
+.category-swatch[hidden] {
+  display: none;
+}
+/* Beside the select, the swatch is the answer to "which of these pins did I
+   just narrow to" — the filter is the one place a Category is named without
+   a Pin Card or a heading already carrying its colour. */
+#filter-swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.125rem;
+}
+/* The one thing that says which colour on the Map means which Category.
+   A ring in the surface colour keeps it legible where the colour it shows
+   is close to whatever it is sitting on, in either theme. */
+.category-swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.pin-group-heading .category-swatch {
+  margin-right: 0.375rem;
+  vertical-align: 0.02em;
+}
+.pin-card-category .category-swatch {
+  margin-right: 0.3rem;
+}
+.pin-card-category {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.3rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-hover);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+/* No `white-space: pre-wrap` any more: the Markdown renderer produces the
+   line breaks itself, and leaving the property would double every one of
+   them. See ADR-0020. */
+.pin-card-description {
+  margin: 0.4rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.pin-card-link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--text-muted);
+}
+.pin-card-link:hover {
+  color: var(--focus);
+}
+.pin-card-link-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.pin-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0.5rem 0.5rem;
+}
+/* The Pin's place in this list, matching the number on its marker. */
+.pin-card-number {
+  flex: none;
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+/* The grabber, top right. It sits over a card's image when it has one, so it
+   carries its own backing; touch-action none is what lets a finger drag it
+   instead of scrolling the Sidebar. */
+.pin-card-grip {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-muted, var(--text));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.pin-card-grip:hover,
+.pin-card-grip:focus-visible {
+  color: var(--text);
+}
+.pin-card.reorderable .pin-card-body {
+  padding-right: 2.25rem;
+}
+/* The lifted card: out of the list, following the pointer, a little
+   translucent so the list moving underneath it can be read. What it left
+   behind is the placeholder, which is where it will land. */
+.pin-card.dragging {
+  position: fixed;
+  z-index: 10;
+  margin: 0;
+  opacity: 0.9;
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+.pin-card-placeholder {
+  box-sizing: border-box;
+  margin-bottom: 0.5rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  opacity: 0.6;
+}
+.pin-card-edit {
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+}
+/* The Map's own account of itself, above the Pin Cards rather than among
+   them — it introduces the list instead of being an item in it, and it
+   lives outside #pin-list because renderSidebar() replaces that element's
+   children on every filter change. See ADR-0020. */
+#map-summary {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
+/* The gap between the Summary and its button. It sits on the body rather
+   than on the button because the button also stands alone when there is no
+   Summary yet, and an empty body is `display: none`, so this margin only
+   exists when there is text above the button to separate it from. */
+#map-summary-body {
+  margin-bottom: 0.625rem;
+}
+#map-summary-body:empty {
+  display: none;
+}
+#map-summary-edit {
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+}
+#map-summary-edit[hidden] {
+  display: none;
+}
+/* Rendered Markdown, wherever it appears — the Summary and a Pin Card's
+   description are the same content in two places, so they read the same
+   way. Every element named here is one `markdown.ts` can actually build;
+   there is nothing else it could emit. */
+.markdown p {
+  margin: 0 0 0.5rem;
+}
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+.markdown ul,
+.markdown ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+.markdown li {
+  margin: 0.15rem 0;
+}
+.markdown code {
+  padding: 0.05rem 0.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  font-family: ui-monospace, monospace;
+  font-size: 0.95em;
+}
+.markdown a {
+  color: var(--focus);
+}
+dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  max-width: 24rem;
+  width: 90vw;
+  background: var(--bg);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+#pin-dialog-title,
+#link-help-title,
+#pins-io-title,
+#regions-title,
+#region-dialog-title,
+#summary-dialog-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+#summary-dialog {
+  max-width: 30rem;
+}
+/* What the field accepts, said where it is typed rather than in a help
+   panel of its own: the subset is small enough to fit on one line. */
+#summary-hint {
+  margin: -0.5rem 0 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+#summary-form label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+#summary-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+#summary-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+#summary-save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#summary-save:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+/* Clearing is an undo, not a deletion — the Summary can be typed again —
+   so it takes the quiet end of the row rather than the danger colour
+   Delete Map wears. */
+#summary-clear {
+  margin-right: auto;
+}
+#summary-clear[hidden] {
+  display: none;
+}
+#regions-dialog {
+  max-width: 30rem;
+}
+#regions-list {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+#regions-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
+#regions-list .region-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#regions-list .region-count {
+  flex: none;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+#regions-list button {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0 0.6rem;
+  font-size: 0.75rem;
+}
+#regions-empty,
+#regions-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+#regions-empty[hidden],
+#regions-note[hidden] {
+  display: none;
+}
+#regions-actions,
+#region-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+#regions-draw {
+  margin-right: auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#regions-draw:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#regions-draw:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#region-form label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+#region-form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+#region-save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#region-save:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#link-help-dialog p,
+#link-help-dialog li {
+  margin: 0 0 0.6rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+#link-help-dialog ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+#link-help-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+#pin-form label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+#pin-form input,
+#pin-form textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+#pin-form textarea {
+  resize: vertical;
+}
+#pin-image-preview {
+  max-width: 100%;
+  max-height: 8rem;
+  margin: 0.4rem 0;
+  border-radius: var(--radius-sm);
+}
+/* Scoped to :not([hidden]): an id selector setting `display` outranks the
+   user agent's `[hidden] {display: none}`, which would otherwise keep a
+   previous Pin's preview on screen after the property is set. */
+#pin-image-preview:not([hidden]) {
+  display: block;
+}
+#pin-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+#pin-save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#pin-save:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#pin-delete {
+  margin-right: auto;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+#pin-remove-image {
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+}
+#pins-io-dialog {
+  max-width: 34rem;
+}
+#pins-io-dialog h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+}
+#pins-io-dialog p {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+#pins-io-dialog textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+/* Export is above Import and separated by a rule, so the dialog reads as
+   two actions rather than one form with four controls. */
+#pins-io-import {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+#pins-io-export-actions,
+#pins-io-import-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+#pins-io-add {
+  margin-left: auto;
+}
+#pins-io-add {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#pins-io-add:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#pins-io-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+#pins-io-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+#pins-io-note.error {
+  color: var(--danger);
+}
+/* A Region's name on the Map, at the middle of its polygon. A DOM marker for
+   the reason a Pin's label is one: a symbol layer needs glyphs the style's
+   font stack may not have, and fails silently. Squared off like the swatch,
+   and a click target in the full screen reading. */
+.region-label {
+  max-width: 9rem;
+  padding: 0.0625rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.15rem;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+/* While tracing, a click on the Map is a vertex, wherever it lands. */
+body.tracing-region .region-label {
+  pointer-events: none;
+}
+body.tracing-region #map {
+  cursor: crosshair;
+}
+/* A vertex of the ring being traced or reshaped. */
+.region-vertex {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  cursor: move;
+}
+.region-vertex.fixed {
+  cursor: default;
+}
+/* MapLibre's own controls, brought in line with the rest. */
+.maplibregl-ctrl-group {
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+/* A Pin's Title, riding inside its marker's own element so it follows the
+   marker everywhere — including through a drag — without a second marker to
+   keep in step. Absolute, so it hangs off the tip without changing the box
+   MapLibre positions; capped and clipped, so one long Title can't paper
+   over the Map or the markers either side of it. */
+.pin-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 8rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The number over the head of a marker, which MapLibre draws as a 27x41 SVG
+   whose head is centred at (13.5, 13.5). The SVG's own white dot sits
+   exactly there and would swallow white text, so a numbered marker drops
+   it and lets the number sit on the Category Colour. Pointer-events off
+   so the number can never swallow the click or drag meant for the marker. */
+.maplibregl-marker.numbered svg circle {
+  display: none;
+}
+.pin-number {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 27px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 13px;
+  color: #fff;
+  pointer-events: none;
+}
+/* Marked like the marker above it, so the Selected Pin reads as one thing. */
+.pin-label.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* --- Only on this site ----------------------------------------------------- */
+/* Which map this is, and the way back to the published one. */
+#map-link {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+#map-link:hover {
+  text-decoration: underline;
+}
+#send-btn {
+  flex: 0 0 auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#send-btn:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+#send-btn:disabled {
+  border-color: var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  cursor: default;
+}
+#add-pin-btn span {
+  display: none;
+}
+#map-link-small {
+  display: none;
+}
+@media (max-width: 639px) {
+  #map-link,
+  #send-btn .wide-only {
+    display: none;
+  }
+  #map-link-small {
+    display: block;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+  #toolbar,
+  #toolbar-main {
+    gap: 0.25rem;
+  }
+}
+@media (min-width: 640px) {
+  /* The one control everybody came for says what it is. */
+  #add-pin-btn {
+    width: auto;
+    padding: 0 0.875rem 0 0.625rem;
+  }
+  #add-pin-btn span {
+    display: inline;
+  }
+  #toolbar #add-pin-btn::after {
+    display: none;
+  }
+}
+#edit-help {
+  margin: 0;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+#map-intro {
+  padding: 0.75rem 0.5rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+/* The guide's own title is already in the toolbar. */
+#map-intro h1,
+#map-intro .screen-only,
+#map-intro .print-only {
+  display: none;
+}
+#map-intro :is(h2, h3, h4, p) {
+  margin: 0 0 0.5rem;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+}
+#map-intro a {
+  color: var(--focus);
+}
+#pin-note:not(:empty),
+#send-note:not(:empty) {
+  margin: 0.5rem 0 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+#send-dialog {
+  max-width: 30rem;
+}
+#send-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+#send-dialog p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+#send-list {
+  max-height: 12rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 1.75rem;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+#send-form label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+#send-form :is(input, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+#send-form .trap {
+  position: absolute;
+  left: -999rem;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+#send-discard {
+  margin-right: auto;
+}
+#send-confirm:not(:disabled),
+#sent-back {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#send-confirm:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#send-form[hidden],
+#sent[hidden] {
+  display: none;
+}
+/* See updateCrowding() in map.js. */
+#map.crowded .maplibregl-marker:not(:hover) > .pin-label:not(.selected) {
+  display: none;
+}
+#map.crowded .maplibregl-marker:hover {
+  z-index: 2;
+}

@@ -1,0 +1,12 @@
+---
+layout: null
+sitemap: false
+---
+{ {%- for map in site.maps %}
+{{ map.path | split: "/" | last | remove: ".md" | jsonify }}: {
+  "title": {{ map.title | jsonify }},
+  "summary": {{ map.summary | jsonify }},
+  "intro": {{ map.content | markdownify | jsonify }},
+  "maps": {{ map.maps | jsonify }}
+}{% unless forloop.last %},{% endunless %}
+{%- endfor %} }

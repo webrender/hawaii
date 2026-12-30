@@ -1,0 +1,406 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Edit the map</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.9.0/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="editor.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "maplibre-gl": "https://unpkg.com/maplibre-gl@6.9.0/dist/maplibre-gl.mjs",
+          "maplibre-gl/worker": "https://unpkg.com/maplibre-gl@6.9.0/dist/maplibre-gl-worker.mjs"
+        }
+      }
+    </script>
+    <script type="module" src="js/map.js"></script>
+  </head>
+  <body
+    data-maps="maps.json"
+    data-home="{{ '/' | relative_url }}"
+    data-submit-url="{{ site.map_submit_url }}"
+    data-turnstile-key="{{ site.turnstile_site_key }}"
+  >
+    <div id="app">
+      <header id="toolbar">
+        <button
+          id="sidebar-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="sidebar"
+          aria-label="Show pins"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path
+              d="M3 5.5h14M3 10h14M3 14.5h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <a id="map-link" href="/">← <span id="map-name"></span></a>
+        <div id="toolbar-main">
+          <button
+            id="add-pin-btn"
+            type="button"
+            aria-pressed="false"
+            aria-label="Add a pin"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path
+                d="M10 17.5c3.667-4.2 5.5-7.35 5.5-9.45a5.5 5.5 0 1 0-11 0c0 2.1 1.833 5.25 5.5 9.45Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M10 5.75v4.5M7.75 8h4.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>Add a pin</span>
+          </button>
+          <button
+            id="regions-btn"
+            type="button"
+            aria-label="Draw and edit regions"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <!-- A pentagon outline: a region is a polygon, and this is the
+                   plainest one that is not also a square or a triangle. -->
+              <path
+                d="M10 3 17 8.25 14.25 16.5H5.75L3 8.25 10 3Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="pins-io-btn"
+            type="button"
+            aria-label="Import or export this map"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <!-- One arrow out and one back in: the two directions the same
+                   text travels, which is the whole of what this control is. -->
+              <path
+                d="M6.5 12.5v-8M6.5 4.5 4 7M6.5 4.5 9 7M13.5 7.5v8M13.5 15.5 11 13M13.5 15.5 16 13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="print-btn"
+            type="button"
+            aria-label="Print this map"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <!-- A printer: paper in, a tray out. -->
+              <path
+                d="M6 7V3.5h8V7M6 14.5H3.75v-6.25h12.5v6.25H14M6 12h8v4.5H6V12Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="filter-btn"
+            type="button"
+            hidden
+            aria-label="Filter by category"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path
+                d="M3 5h14l-5.25 6v5.25l-3.5-2V11L3 5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          </div>
+        <div id="toolbar-region" hidden>
+          <button id="region-undo-btn" type="button" disabled>
+            Undo point
+          </button>
+          <button id="region-done-btn" type="button" disabled>Done</button>
+          <button
+            id="region-close"
+            type="button"
+            aria-label="Close region tracing"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path
+                d="M5 5l10 10M15 5L5 15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="toolbar-filter" hidden>
+          <span
+            id="filter-swatch"
+            class="category-swatch"
+            aria-hidden="true"
+            hidden
+          ></span>
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+          <button id="filter-close" type="button" aria-label="Close filter">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path
+                d="M5 5l10 10M15 5L5 15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <button id="send-btn" type="button" disabled>Send</button>
+      </header>
+      <div id="map"></div>
+      <div id="map-status" hidden>
+        <p id="map-status-text" role="status"></p>
+        <button
+          id="map-status-help"
+          type="button"
+          hidden
+          aria-label="How to paste a maps link"
+        >
+          ?
+        </button>
+      </div>
+      <aside id="sidebar" aria-label="Pins">
+        <a id="map-link-small" href="/">← Back to the map</a>
+        <p id="edit-help">
+          Add a pin, or click one to edit it or drag it somewhere better. When
+          you’re done, press <strong>Send</strong>. Nothing goes live until
+          someone has looked it over.
+        </p>
+        <div id="map-intro"></div>
+        <section id="map-summary" aria-label="About this map">
+          <div id="map-summary-body" class="markdown"></div>
+          <button id="map-summary-edit" type="button">
+            Edit summary
+          </button>
+        </section>
+        <div id="pin-list"></div>
+      </aside>
+      </div>
+
+    <dialog id="pin-dialog">
+      <form id="pin-form">
+        <h2 id="pin-dialog-title">Edit Pin</h2>
+        <label>
+          Title
+          <input id="pin-title" type="text" required maxlength="200">
+        </label>
+        <label>
+          Category
+          <input id="pin-category" type="text" list="category-options" maxlength="60">
+          <datalist id="category-options"></datalist>
+        </label>
+        <label>
+          Description
+          <textarea id="pin-description" rows="4" maxlength="2000"></textarea>
+        </label>
+        <label>
+          Link
+          <input id="pin-link" type="url" placeholder="https://…">
+        </label>
+        <label>
+          Image
+          <input id="pin-image" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <img id="pin-image-preview" hidden alt="">
+        <button id="pin-remove-image" type="button" hidden>Remove image</button>
+        <p id="pin-note" role="status"></p>
+        <div id="pin-dialog-actions">
+          <button id="pin-delete" type="button" hidden>Delete</button>
+          <button id="pin-cancel" type="button">Cancel</button>
+          <button id="pin-save" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="link-help-dialog">
+      <h2 id="link-help-title">Pasting a maps link</h2>
+      <p>
+        This app can parse links from Google Maps or Apple Maps which include
+        coordinates directly in the URL &mdash; shortlinks will not work.
+      </p>
+      <ol>
+        <li>
+          In another window, open Google Maps or Apple Maps. Search for the
+          location you would like to add.
+        </li>
+        <li>
+          Copy the URL from your address bar, which should have
+          latitude/longitude coordinates directly in the URL. Do not use the
+          share function to generate a link.
+        </li>
+        <li>
+          Add a pin here and paste the URL &mdash; the app will parse the
+          coordinates and title and drop the pin automatically.
+        </li>
+      </ol>
+      <div id="link-help-actions">
+        <button id="link-help-close" type="button">Got it</button>
+      </div>
+    </dialog>
+
+    <dialog id="pins-io-dialog">
+      <h2 id="pins-io-title">Import or export this map</h2>
+      <section id="pins-io-export">
+        <h3>Export</h3>
+        <p>
+          This whole map &mdash; its pins, its regions and its summary &mdash;
+          as text. Keep a copy of it, edit it, or paste it into a map post on Reddit.
+        </p>
+        <textarea
+          id="pins-io-export-text"
+          rows="6"
+          readonly
+          aria-label="This map, as text"
+        ></textarea>
+        <div id="pins-io-export-actions">
+          <button id="pins-io-copy" type="button">Copy</button>
+        </div>
+      </section>
+      <section id="pins-io-import">
+        <h3>Import</h3>
+        <p>
+          Paste an export here. Its pins are added to the pins already on this
+          map. If it carries a summary or regions, those replace this map's own
+          &mdash; you will be asked first.
+        </p>
+        <textarea
+          id="pins-io-import-text"
+          rows="6"
+          placeholder="Paste an export here"
+          aria-label="An export to apply to this map"
+        ></textarea>
+        <div id="pins-io-import-actions">
+          <p id="pins-io-note" role="status"></p>
+          <button id="pins-io-add" type="button">Import</button>
+        </div>
+      </section>
+      <div id="pins-io-footer">
+        <button id="pins-io-close" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="summary-dialog">
+      <form id="summary-form">
+        <h2 id="summary-dialog-title">Summary</h2>
+        <p id="summary-hint">
+          Markdown: <code>**bold**</code>, <code>*italic*</code>,
+          <code>`code`</code>, <code>[text](https://example.com)</code>, and
+          <code>-</code>
+          lists.
+        </p>
+        <label>
+          What is this map for?
+          <textarea id="summary-text" rows="8" maxlength="4000"></textarea>
+        </label>
+        <div id="summary-dialog-actions">
+          <button id="summary-clear" type="button" hidden>Clear</button>
+          <button id="summary-cancel" type="button">Cancel</button>
+          <button id="summary-save" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="regions-dialog">
+      <h2 id="regions-title">Regions</h2>
+      <p id="regions-empty" hidden>
+        No regions yet. A region is an area you trace on the map; the pins
+        inside it are listed under its name.
+      </p>
+      <ul id="regions-list"></ul>
+      <p id="regions-note" hidden></p>
+      <div id="regions-actions">
+        <button id="regions-draw" type="button">Draw a new region</button>
+        <button id="regions-close" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="region-dialog">
+      <form id="region-form">
+        <h2 id="region-dialog-title">Name this region</h2>
+        <label>
+          Name
+          <input id="region-name" type="text" required maxlength="60">
+        </label>
+        <div id="region-dialog-actions">
+          <button id="region-cancel" type="button">Cancel</button>
+          <button id="region-save" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="send-dialog">
+      <form id="send-form">
+        <h2>Send your changes</h2>
+        <ol id="send-list"></ol>
+        <label>
+          Your name or Reddit username (optional, shown publicly)
+          <input id="send-name" type="text" maxlength="60" autocomplete="nickname">
+        </label>
+        <label>
+          Anything we should know? (optional, shown publicly)
+          <textarea id="send-message" rows="2" maxlength="1000"></textarea>
+        </label>
+        <label class="trap" aria-hidden="true">
+          Leave this empty
+          <input id="send-website" type="text" tabindex="-1" autocomplete="off">
+        </label>
+        <div id="send-check"></div>
+        <p id="send-note" role="status"></p>
+        <div class="dialog-actions">
+          <button id="send-discard" type="button">Discard all</button>
+          <button id="send-cancel" type="button">Keep editing</button>
+          <button id="send-confirm" type="submit">Send</button>
+        </div>
+      </form>
+      <div id="sent" hidden>
+        <h2>Thank you!</h2>
+        <p>
+          Your changes were sent and will be on the map once they’ve been
+          looked over. You can <a id="sent-link" target="_blank" rel="noopener">follow along on GitHub</a>.
+        </p>
+        <div class="dialog-actions">
+          <button id="sent-back" type="button">Done</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
